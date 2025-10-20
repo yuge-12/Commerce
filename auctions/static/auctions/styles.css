@@ -1,0 +1,242 @@
+/* Calm & Minimal Auction Site Styles */
+
+/* Import Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+/* CSS Variables */
+:root {
+    --primary-color: #6e8efb; /* soft indigo */
+    --primary-color-strong: #5c7ae6;
+    --secondary-color: #d5d9dd; /* cool gray */
+    --success-color: #4caf50; /* softened green */
+    --danger-color: #e57373; /* softened red */
+    --warning-color: #ffd166; /* warm soft yellow */
+    --light-color: #f5f7fb; /* calm background */
+    --dark-color: #2f3640;
+    --text-primary: #3b3b25; /* muted ink */
+    --text-secondary: #ffffff;
+    --border-color: #e6e9ef;
+    --border-radius: 10px;
+    --box-shadow: 0 6px 16px rgba(20, 24, 28, 0.06);
+}
+
+/* Global Styles */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--light-color);
+    color: var(--text-primary);
+    line-height: 1.65;
+    margin: 0;
+    padding: 0;
+}
+
+/* Container and Layout */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 15px;
+}
+
+/* Header Styles */
+.jumbotron {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-color-strong));
+    color: white;
+    border-radius: 20px;
+    padding: 2.25rem 2rem;
+    margin-bottom: 2rem;
+    text-align: center;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--box-shadow);
+}
+
+.jumbotron h1 {
+    font-weight: 600;
+    font-size: 2.25rem;
+    letter-spacing: 0.2px;
+    margin-bottom: 0.75rem;
+}
+
+.jumbotron .lead {
+    font-size: 1rem;
+    color: #ffffff;
+    margin: 0;
+}
+
+/* Navigation Styles */
+.navbar {
+    background: #ffffff !important;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    margin-bottom: 2rem;
+}
+
+.nav-link {
+    color: var(--text-primary) !important;
+    font-weight: 500;
+    padding: 0.6rem 0.9rem !important;
+    border-radius: 8px;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.nav-link:hover {
+    background-color: #f0f3fa;
+    color: var(--primary-color-strong) !important;
+}
+
+.nav-link i {
+    margin-right: 0.5rem;
+}
+
+/* Card Styles */
+.card {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    transition: box-shadow 0.2s ease;
+}
+
+.card:hover {
+    box-shadow: 0 10px 20px rgba(20, 24, 28, 0.08);
+}
+
+.card-img-top {
+    border-radius: var(--border-radius) var(--border-radius) 0 0;
+}
+
+.card-title a {
+    color: var(--text-primary);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.card-title a:hover {
+    color: var(--primary-color-strong);
+}
+
+/* Price Display */
+.price-display {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--success-color);
+}
+
+/* Button Styles */
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    padding: 0.55rem 1rem;
+    border: 1px solid transparent;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-color-strong);
+    border-color: var(--primary-color-strong);
+}
+
+.btn-outline-primary {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+    background-color: transparent;
+}
+
+.btn-outline-primary:hover {
+    background-color: rgba(110, 142, 251, 0.08);
+    border-color: var(--primary-color);
+    color: var(--primary-color-strong);
+}
+
+/* Badge Styles */
+.badge {
+    border-radius: var(--border-radius);
+    padding: 0.25rem 0.5rem;
+    font-weight: 500;
+    font-size: 0.8rem;
+}
+
+.badge-primary {
+    background-color: var(--primary-color);
+}
+
+.badge-info {
+    background-color: #7bc4ef; /* softer cyan */
+    color: #0b3a53;
+}
+
+.badge-success {
+    background-color: var(--success-color);
+}
+
+/* Alert Styles */
+.alert {
+    border-radius: var(--border-radius);
+    border: 1px solid transparent;
+}
+
+.alert-success {
+    background-color: #e7f6ea;
+    border-color: #cbead1;
+    color: #245c2a;
+}
+
+.alert-danger {
+    background-color: #fdecee;
+    border-color: #f7d3d7;
+    color: #7e2f36;
+}
+
+.alert-info {
+    background-color: #e8f5fb;
+    border-color: #d1eaf6;
+    color: #1f5466;
+}
+
+/* Empty State Styles */
+.empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+}
+
+.empty-state i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+    color: var(--text-secondary);
+}
+
+/* Form Styles */
+.form-control {
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: white;
+    color: var(--text-primary);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(110, 142, 251, 0.16);
+    outline: none;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .jumbotron h1 {
+        font-size: 1.9rem;
+    }
+    .navbar-nav {
+        text-align: center;
+    }
+}

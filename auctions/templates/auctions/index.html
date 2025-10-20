@@ -1,0 +1,475 @@
+{% extends "auctions/layout.html" %}
+
+{% block body %}
+    {% if create_mode %}
+        <!-- Create Listing Mode -->
+        <div class="text-center mb-4">
+            <h2><i class="fas fa-plus-circle text-success"></i> Create New Listing</h2>
+            <p class="text-muted">Share your items with the world and start an exciting auction!</p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card">
+                    <div class="card-body">
+                        <form action="{% url 'create_listing' %}" method="post">
+                            {% csrf_token %}
+                            <div class="form-group">
+                                <label for="{{ form.title.id_for_label }}">
+                                    <i class="fas fa-tag"></i> Title:
+                                </label>
+                                {{ form.title }}
+                            </div>
+                            <div class="form-group">
+                                <label for="{{ form.description.id_for_label }}">
+                                    <i class="fas fa-align-left"></i> Description:
+                                </label>
+                                {{ form.description }}
+                            </div>
+                            <div class="form-group">
+                                <label for="{{ form.starting_bid.id_for_label }}">
+                                    <i class="fas fa-dollar-sign"></i> Starting Bid ($):
+                                </label>
+                                {{ form.starting_bid }}
+                            </div>
+                            <div class="form-group">
+                                <label for="{{ form.image_url.id_for_label }}">
+                                    <i class="fas fa-image"></i> Image URL (optional):
+                                </label>
+                                {{ form.image_url }}
+                            </div>
+                            <div class="form-group">
+                                <label for="{{ form.category.id_for_label }}">
+                                    <i class="fas fa-folder"></i> Category (optional):
+                                </label>
+                                {{ form.category }}
+                            </div>
+                            <div class="text-center mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg mr-3">
+                                    <i class="fas fa-rocket"></i> Create Listing
+                                </button>
+                                <a href="{% url 'index' %}" class="btn btn-outline-secondary btn-lg">
+                                    <i class="fas fa-arrow-left"></i> Cancel
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% elif detail_mode %}
+        <!-- Listing Detail Mode -->
+        <div class="row">
+            <div class="col-md-7">
+                <div class="card mb-4">
+                    {% if listing.image_url %}
+                        <img src="{{ listing.image_url }}" class="card-img-top" alt="{{ listing.title }}" style="max-height: 420px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <h2 class="card-title">{{ listing.title }}</h2>
+                        <p class="text-muted">Listed by <strong>{{ listing.creator.username }}</strong> on {{ listing.created_at|date:"M d, Y" }}</p>
+
+                        {% if not listing.is_active %}
+                            {% if won_auction %}
+                                <div class="alert alert-success text-center">
+                                    <h4 class="alert-heading">
+                                        <i class="fas fa-trophy text-warning"></i> Congratulations!
+                                    </h4>
+                                    <p class="mb-0">
+                                        <strong>You won this auction!</strong><br>
+                                        <small>Final price: ${{ listing.current_price }}</small>
+                                    </p>
+                                </div>
+                            {% else %}
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-lock"></i> This auction is closed.
+                                    {% if listing.winner %}
+                                        <br>Winner: <strong>{{ listing.winner.username }}</strong>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        {% endif %}
+
+                        <p>{{ listing.description|linebreaks }}</p>
+
+                        <div class="d-flex align-items-center mb-3">
+                            <h4 class="mb-0 mr-3 text-primary">Current Price: ${{ listing.current_price }}</h4>
+                            {% if listing.category %}
+                                <span class="badge badge-info">{{ listing.category.name }}</span>
+                            {% endif %}
+                        </div>
+
+                        <p class="text-muted">Starting bid: ${{ listing.starting_bid }}</p>
+
+                        {% if user.is_authenticated %}
+                            <div class="mb-3">
+                                <form action="{% url 'toggle_watchlist' listing.id %}" method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    {% if is_watching %}
+                                        <button class="btn btn-outline-danger" type="submit">
+                                            <i class="fas fa-heart-broken"></i> Remove from Watchlist
+                                        </button>
+                                    {% else %}
+                                        <button class="btn btn-outline-primary" type="submit">
+                                            <i class="fas fa-heart"></i> Add to Watchlist
+                                        </button>
+                                    {% endif %}
+                                </form>
+
+                                {% if user == listing.creator and listing.is_active %}
+                                    <form action="{% url 'close_auction' listing.id %}" method="post" class="d-inline ml-2">
+                                        {% csrf_token %}
+                                        <button class="btn btn-warning" type="submit">
+                                            <i class="fas fa-lock"></i> Close Auction
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+
+                            {% if listing.is_active %}
+                                <div class="card mt-3">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Place a Bid</h5>
+                                        <form action="{% url 'place_bid' listing.id %}" method="post">
+                                            {% csrf_token %}
+                                            <div class="form-row align-items-end">
+                                                <div class="col-md-6">
+                                                    {{ bid_form.amount.label_tag }}
+                                                    {{ bid_form.amount }}
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <button type="submit" class="btn btn-success btn-block mt-3 mt-md-0">
+                                                        <i class="fas fa-dollar-sign"></i> Submit Bid
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <p class="mt-3">
+                                <a href="{% url 'login' %}">Log in</a> to bid, comment, or manage your watchlist.
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Comments</h5>
+                        {% if user.is_authenticated %}
+                            <form action="{% url 'add_comment' listing.id %}" method="post" class="mb-3">
+                                {% csrf_token %}
+                                <div class="form-group">
+                                    {{ comment_form.text.label_tag }}
+                                    {{ comment_form.text }}
+                                </div>
+                                <button type="submit" class="btn btn-primary">Add Comment</button>
+                            </form>
+                        {% endif %}
+
+                        {% if comments %}
+                            <ul class="list-group">
+                                {% for c in comments %}
+                                    <li class="list-group-item">
+                                        <strong>{{ c.commenter.username }}</strong>
+                                        <small class="text-muted">• {{ c.timestamp|date:"M d, Y H:i" }}</small>
+                                        <div class="mt-2">{{ c.text|linebreaks }}</div>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-muted mb-0">No comments yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Auction Info</h5>
+                        <p class="mb-1"><strong>Status:</strong> {% if listing.is_active %}Active{% else %}Closed{% endif %}</p>
+                        <p class="mb-1"><strong>Highest Bidder:</strong> {% if highest_bidder %}{{ highest_bidder.username }}{% else %}None{% endif %}</p>
+                        <p class="mb-0"><strong>Watchers:</strong> {{ listing.watchers.count }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% elif categories_mode %}
+        <!-- Categories Mode -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-tags text-info"></i> Categories</h2>
+            <span class="badge badge-primary">{{ categories|length }} categor{{ categories|length|pluralize:"y,ies" }}</span>
+        </div>
+
+        {% if categories %}
+            <div class="row">
+                {% for category in categories %}
+                    <div class="col-md-4 col-lg-3 mb-4">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body text-center d-flex flex-column justify-content-center">
+                                <i class="fas fa-folder fa-3x text-info mb-3"></i>
+                                <h5 class="card-title">
+                                    <a href="{% url 'category_listings' category.id %}" class="text-decoration-none text-dark">
+                                        {{ category.name }}
+                                    </a>
+                                </h5>
+                                <a href="{% url 'category_listings' category.id %}" class="btn btn-outline-primary btn-sm mt-2">
+                                    Browse Items
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5 empty-state">
+                <i class="fas fa-tags fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">No Categories Available</h4>
+                <p class="text-muted">Categories will appear here once they are created.</p>
+            </div>
+        {% endif %}
+
+    {% elif category_mode %}
+        <!-- Category Listings Mode -->
+        <h2>{{ category.name }} Listings</h2>
+
+        {% if listings %}
+            <div class="row">
+                {% for listing in listings %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card">
+                            {% if listing.image_url %}
+                                <img src="{{ listing.image_url }}" class="card-img-top" alt="{{ listing.title }}" style="height: 200px; object-fit: cover;">
+                            {% else %}
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                    <span class="text-muted">No Image</span>
+                                </div>
+                            {% endif %}
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <a href="{% url 'listing' listing.id %}" class="text-decoration-none">{{ listing.title }}</a>
+                                </h5>
+                                <p class="card-text">{{ listing.description|truncatewords:20 }}</p>
+                                <p class="card-text">
+                                    <strong>Current Price:</strong> ${{ listing.current_price }}
+                                </p>
+                                <span class="badge badge-secondary">{{ listing.category.name }}</span>
+                                <p class="card-text">
+                                    <small class="text-muted">Created by {{ listing.creator.username }}</small>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info" role="alert">
+                No active listings in this category.
+            </div>
+        {% endif %}
+
+        <div class="mt-3">
+            <a href="{% url 'categories' %}" class="btn btn-secondary">Back to Categories</a>
+            <a href="{% url 'index' %}" class="btn btn-primary">View All Listings</a>
+        </div>
+
+    {% elif watchlist_mode %}
+        <!-- Watchlist Mode -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-heart text-danger"></i> Your Watchlist</h2>
+            <span class="badge badge-primary">{{ listings|length }} item{{ listings|length|pluralize }}</span>
+        </div>
+
+        {% if listings %}
+            <div class="row">
+                {% for listing in listings %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100 shadow-sm">
+                            {% if listing.image_url %}
+                                <img src="{{ listing.image_url }}" class="card-img-top" alt="{{ listing.title }}" style="height: 220px; object-fit: cover;">
+                            {% else %}
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 220px;">
+                                    <div class="text-center">
+                                        <i class="fas fa-image fa-3x text-muted mb-2"></i>
+                                        <p class="text-muted">No Image</p>
+                                    </div>
+                                </div>
+                            {% endif %}
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title">
+                                    <a href="{% url 'listing' listing.id %}" class="text-decoration-none text-dark">{{ listing.title }}</a>
+                                </h5>
+                                <p class="card-text text-muted flex-grow-1">{{ listing.description|truncatewords:18 }}</p>
+                                <div class="mt-auto d-flex justify-content-between align-items-center">
+                                    <span class="h5 text-primary mb-0">${{ listing.current_price }}</span>
+                                    {% if listing.category %}
+                                        <span class="badge badge-info">{{ listing.category.name }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <form action="{% url 'toggle_watchlist' listing.id %}" method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <button class="btn btn-outline-danger btn-sm" type="submit">
+                                        <i class="fas fa-heart-broken"></i> Remove
+                                    </button>
+                                </form>
+                                <a href="{% url 'listing' listing.id %}" class="btn btn-primary btn-sm float-right">View</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-heart-broken fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">Your watchlist is empty</h4>
+                <p class="text-muted">Browse active listings to add items to your watchlist.</p>
+                <a class="btn btn-primary" href="{% url 'index' %}">Browse Active Listings</a>
+            </div>
+        {% endif %}
+
+    {% elif closed_mode %}
+        <!-- Closed Listings Mode -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-lock text-muted"></i> Closed Auctions</h2>
+            <span class="badge badge-secondary">{{ listings|length }} closed auction{{ listings|length|pluralize }}</span>
+        </div>
+
+        {% if listings %}
+            <div class="row">
+                {% for listing in listings %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100 shadow-sm">
+                            {% if listing.image_url %}
+                                <img src="{{ listing.image_url }}" class="card-img-top" alt="{{ listing.title }}" style="height: 220px; object-fit: cover;">
+                            {% else %}
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 220px;">
+                                    <div class="text-center">
+                                        <i class="fas fa-image fa-3x text-muted mb-2"></i>
+                                        <p class="text-muted">No Image</p>
+                                    </div>
+                                </div>
+                            {% endif %}
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title">
+                                    <a href="{% url 'listing' listing.id %}" class="text-decoration-none text-dark">{{ listing.title }}</a>
+                                </h5>
+                                <p class="card-text text-muted flex-grow-1">{{ listing.description|truncatewords:15 }}</p>
+                                
+                                <div class="mt-auto">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="h5 text-success mb-0">${{ listing.current_price }}</span>
+                                        {% if listing.category %}
+                                            <span class="badge badge-info">{{ listing.category.name }}</span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="mb-2">
+                                        {% if listing.winner %}
+                                            <div class="alert alert-success py-2 px-3 mb-2">
+                                                <small>
+                                                    <i class="fas fa-trophy text-warning"></i> 
+                                                    <strong>Winner:</strong> {{ listing.winner.username }}
+                                                </small>
+                                            </div>
+                                        {% else %}
+                                            <div class="alert alert-warning py-2 px-3 mb-2">
+                                                <small>
+                                                    <i class="fas fa-exclamation-triangle"></i> 
+                                                    No winner
+                                                </small>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <small class="text-muted">
+                                        <i class="fas fa-user"></i> {{ listing.creator.username }} • 
+                                        <i class="fas fa-clock"></i> {{ listing.created_at|date:"M d, Y" }}
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <a href="{% url 'listing' listing.id %}" class="btn btn-outline-primary btn-sm btn-block">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-lock fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">No Closed Auctions</h4>
+                <p class="text-muted">Closed auctions will appear here once they are completed.</p>
+                <a href="{% url 'index' %}" class="btn btn-primary">View Active Listings</a>
+            </div>
+        {% endif %}
+
+    {% else %}
+        <!-- Default Active Listings Mode -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-gavel text-primary"></i> Active Listings</h2>
+            <div class="text-right">
+                <span class="badge badge-primary">{{ listings|length }} active listing{{ listings|length|pluralize }}</span>
+            </div>
+        </div>
+
+        {% if listings %}
+            <div class="row">
+                {% for listing in listings %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100 shadow-sm">
+                            {% if listing.image_url %}
+                                <img src="{{ listing.image_url }}" class="card-img-top" alt="{{ listing.title }}" style="height: 250px; object-fit: cover;">
+                            {% else %}
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 250px;">
+                                    <div class="text-center">
+                                        <i class="fas fa-image fa-3x text-muted mb-2"></i>
+                                        <p class="text-muted">No Image</p>
+                                    </div>
+                                </div>
+                            {% endif %}
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title">
+                                    <a href="{% url 'listing' listing.id %}" class="text-decoration-none text-dark">{{ listing.title }}</a>
+                                </h5>
+                                {% if listing.description %}
+                                    <p class="card-text text-muted flex-grow-1">{{ listing.description|truncatewords:15 }}</p>
+                                {% endif %}
+                                <div class="mt-auto">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="h5 text-primary mb-0">${{ listing.current_price }}</span>
+                                        {% if listing.category %}
+                                            <span class="badge badge-info">{{ listing.category.name }}</span>
+                                        {% endif %}
+                                    </div>
+                                    <small class="text-muted">
+                                        <i class="fas fa-user"></i> {{ listing.creator.username }} • 
+                                        <i class="fas fa-clock"></i> {{ listing.created_at|date:"M d, Y" }}
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <a href="{% url 'listing' listing.id %}" class="btn btn-primary btn-sm btn-block">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-gavel fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">No Active Listings</h4>
+                <p class="text-muted">Be the first to create a listing!</p>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'create_listing' %}" class="btn btn-primary">Create Listing</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% endif %}
+{% endblock %}
